@@ -1,31 +1,40 @@
-jQuery Checkboxrange
+Checkboxrange
 ===============
 Version 1.0.0
 
 Copyright &copy; 2013-2018 Martijn van der Lee.
 MIT Open Source license applies.
 
-jQuery checkboxrange lets you select one or more checkboxes grouped together in
-a DOM element (or other selector-defineable range, such as matching class) using
-the shift and 
+Checkboxrange lets you select a range of checkboxes with Shift or Alt.
 
-Download
---------
-jQuery v1.2.0 or higher required. (So pretty much any version you might have).
+## Plain JavaScript
 
-Current version: https://github.com/vanderlee/checkboxrange/archive/master.zip
+Load `jquery.checkboxrange.js` and initialize a group with a selector, a DOM
+element, or a collection of elements. A container includes its descendant
+checkboxes. Initialize after the checkboxes are in the DOM.
 
-Sourcecode on Github: https://github.com/vanderlee/checkboxrange
+```html
+<script src="jquery.checkboxrange.js"></script>
+<script>
+    checkboxrange('#choices');
+</script>
+```
 
-Usage
------
-Apply `.checkboxrange()` to any selector of checkboxes or a DOM element
-containing the of checkboxes.
+With CommonJS, `require('checkboxrange')` returns the same function.
 
-Click on a checkbox at the start of the range, press and hold the <kbd>shift</kbd>
-key and click on the last checkbox of the range to switch.
-All checkboxes inbetween will be set to state you changed the last checkbox to.
+## jQuery
 
-To flip the state all checkboxes, hold the <kbd>alt</kbd> key instead.
+Load jQuery before `jquery.checkboxrange.js` to register the existing plugin,
+then call `$('#choices').checkboxrange()`. The call remains chainable. If jQuery
+is loaded separately, call `checkboxrange.install(jQuery)` first.
 
-This plugin has no options, events or methods.
+## Selection
+
+Click a checkbox to set the anchor. Shift-click another checkbox to set the
+inclusive range to the clicked checkbox's new state. Alt-click flips the range
+from the lower index up to, but excluding, the higher index. Shift takes
+precedence when both modifiers are held.
+
+Repeated initialization of the same group is ignored. Range updates modify
+live checked state and preserve the form's reset defaults. The plugin has no
+options or methods.
