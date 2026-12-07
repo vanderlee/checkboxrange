@@ -9,12 +9,12 @@ Checkboxrange lets you select a range of checkboxes with Shift or Alt.
 
 ## Plain JavaScript
 
-Load `jquery.checkboxrange.js` and initialize a group with a selector, a DOM
+Load `checkboxrange.js` and initialize a group with a selector, a DOM
 element, or a collection of elements. A container includes its descendant
 checkboxes. Initialize after the checkboxes are in the DOM.
 
 ```html
-<script src="jquery.checkboxrange.js"></script>
+<script src="checkboxrange.js"></script>
 <script>
     checkboxrange('#choices');
 </script>
@@ -22,9 +22,12 @@ checkboxes. Initialize after the checkboxes are in the DOM.
 
 With CommonJS, `require('checkboxrange')` returns the same function.
 
+Existing pages can load `jquery.checkboxrange.js` as a regular script tag. Keep
+`checkboxrange.js` beside it. Use `checkboxrange.js` directly for async or defer loading.
+
 ## jQuery
 
-Load jQuery before `jquery.checkboxrange.js` to register the existing plugin,
+Load jQuery before `checkboxrange.js` to register the existing plugin,
 then call `$('#choices').checkboxrange()`. The call remains chainable. If jQuery
 is loaded separately, call `checkboxrange.install(jQuery)` first.
 

@@ -8,7 +8,7 @@
     "url": "https://github.com/vanderlee/checkboxrange"
   },
   "description": "Select ranges of checkboxes with Shift or Alt, with optional jQuery integration.",
-  "main": "jquery.checkboxrange.js",
+  "main": "checkboxrange.js",
   "keywords": [
 	"jquery",
 	"checkboxrange",

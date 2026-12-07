@@ -1,103 +1,34 @@
-/*!
- * CheckboxRange
- *
- * Copyright (c) 2018 Martijn W. van der Lee
- * Licensed under the MIT.
- */
+/* Compatibility entry point. The implementation is in checkboxrange.js. */
 (function (root) {
     'use strict';
 
-    var selector = 'input[type="checkbox"]';
-    var groups = new WeakMap();
-
-    function checkboxesIn(target) {
-        var roots = typeof target === 'string' ? root.document.querySelectorAll(target) :
-            target.nodeType ? [target] : target;
-        var checkboxes = [];
-
-        Array.prototype.forEach.call(roots, function (element) {
-            if (element.matches && element.matches(selector)) {
-                checkboxes.push(element);
-            }
-            if (element.querySelectorAll) {
-                Array.prototype.push.apply(checkboxes, element.querySelectorAll(selector));
-            }
-        });
-
-        return Array.from(new Set(checkboxes)).sort(function (left, right) {
-            var position = left.compareDocumentPosition(right);
-            if (position & 1) {
-                return 0; // Disconnected nodes retain their input order.
-            }
-            return position & 4 ? -1 : 1;
-        });
-    }
-
-    function bindGroup(checkboxes, bind) {
-        if (!checkboxes.length) {
-            return;
-        }
-
-        var first = checkboxes[0];
-        var existing = groups.get(first) || [];
-        if (existing.some(function (group) {
-            return group.length === checkboxes.length && group.every(function (checkbox, index) {
-                return checkbox === checkboxes[index];
-            });
-        })) {
-            return;
-        }
-
-        var anchor = null;
-        function click(event) {
-            var index = checkboxes.indexOf(this);
-            if (anchor === null || (!event.shiftKey && !event.altKey)) {
-                anchor = index;
-                return;
-            }
-
-            var start = Math.min(anchor, index);
-            var end = Math.max(anchor, index);
-            if (event.shiftKey) {
-                var checked = this.checked;
-                checkboxes.slice(start, end + 1).forEach(function (checkbox) {
-                    checkbox.checked = checked;
-                });
-            } else {
-                checkboxes.slice(start, end).forEach(function (checkbox) {
-                    checkbox.checked = !checkbox.checked;
-                });
-            }
-        }
-
-        existing.push(checkboxes);
-        groups.set(first, existing);
-        checkboxes.forEach(function (checkbox) {
-            bind(checkbox, click);
-        });
-    }
-
-    function checkboxrange(target) {
-        bindGroup(checkboxesIn(target), function (checkbox, click) {
-            checkbox.addEventListener('click', click);
-        });
-    }
-
-    checkboxrange.install = function ($) {
-        $.fn.checkboxrange = function () {
-            bindGroup(checkboxesIn(this), function (checkbox, click) {
-                $(checkbox).bind('click', click);
-            });
-            return this;
-        };
-    };
-
     if (typeof module === 'object' && module.exports) {
-        module.exports = checkboxrange;
-    } else {
-        root.checkboxrange = checkboxrange;
+        module.exports = require('./checkboxrange.js');
+        return;
     }
-    if (root.jQuery) {
-        checkboxrange.install(root.jQuery);
+
+    if (root.checkboxrange) {
+        var $ = root.jQuery;
+        if ($ && !$.fn.checkboxrange) {
+            root.checkboxrange.install($);
+        }
+        return;
+    }
+
+    var document = root.document;
+    var current = document.currentScript;
+    var script = document.createElement('script');
+    script.src = new URL('./checkboxrange.js', current && current.src || document.baseURI).href;
+    if (current) {
+        script.nonce = current.nonce;
+        if (current.crossOrigin !== null) script.crossOrigin = current.crossOrigin;
+        if (current.referrerPolicy) script.referrerPolicy = current.referrerPolicy;
+    }
+
+    // An ordinary script tag must expose the API before the next inline script.
+    if (current && !current.async && !current.defer && document.readyState === 'loading') {
+        document.write(script.outerHTML);
+    } else {
+        document.head.appendChild(script);
     }
 })(typeof window === 'undefined' ? globalThis : window);
