@@ -1,64 +1,34 @@
-/*jslint devel: true, bitwise: true, regexp: true, browser: true, confusion: true, unparam: true, eqeq: true, white: true, nomen: true, plusplus: true, maxerr: 50, indent: 4 */
-/*globals jQuery */
+/* Compatibility entry point. The implementation is in checkboxrange.js. */
+(function (root) {
+    'use strict';
 
-/*!
- * CheckboxRange
- *
- * Copyright (c) 2018 Martijn W. van der Lee
- * Licensed under the MIT.
- */
-/*
- * Use shift key on a range of checkboxes
- */
-
-;(function($, undefined) {
-	var pluginName = 'checkboxrange',
-		defaults = {};
-
-    function Plugin(checkboxes, options) {
-        this.checkboxes = checkboxes;
-        this.settings = $.extend( {}, defaults, options );
-        this._defaults = defaults;
-        this._name = pluginName;
-        this.init();
+    if (typeof module === 'object' && module.exports) {
+        module.exports = require('./checkboxrange.js');
+        return;
     }
 
-    $.extend(Plugin.prototype, {
-        _checkboxes: function() {
-            return this.checkboxes.filter(':checkbox').add($(':checkbox', this.checkboxes));
-        },
-
-        init: function () {
-            var self = this,
-                lastIndex = null;
-
-            self._checkboxes().click(function(e) {
-                var checkboxes = self._checkboxes(),
-                    index = checkboxes.index(this);
-
-                if (lastIndex !== null && e.shiftKey) {
-                    checkboxes
-                        .slice(Math.min(lastIndex, index), Math.max(lastIndex, index) + 1)
-                        .attr('checked', $(this).is(':checked'));
-                } else if (lastIndex !== null && e.altKey) {
-                    checkboxes
-                        .slice(Math.min(lastIndex, index), Math.max(lastIndex, index))
-                        .each(function() {
-                            $(this).attr('checked', !$(this).is(':checked'));
-                        });
-                } else {
-                    lastIndex = index;
-                }
-            });
+    if (root.checkboxrange) {
+        var $ = root.jQuery;
+        if ($ && !$.fn.checkboxrange) {
+            root.checkboxrange.install($);
         }
-    });
+        return;
+    }
 
-	$.fn[pluginName] = function (options) {
-        var checkboxes = $(this).filter(':checkbox').add($(':checkbox', this));
-        if (!$.data(checkboxes, "plugin_" + pluginName)) {
-            $.data(checkboxes, "plugin_" + pluginName, new Plugin(checkboxes, options));
-        }
+    var document = root.document;
+    var current = document.currentScript;
+    var script = document.createElement('script');
+    script.src = new URL('./checkboxrange.js', current && current.src || document.baseURI).href;
+    if (current) {
+        script.nonce = current.nonce;
+        if (current.crossOrigin !== null) script.crossOrigin = current.crossOrigin;
+        if (current.referrerPolicy) script.referrerPolicy = current.referrerPolicy;
+    }
 
-		return this;
-	};
-})(jQuery);
+    // An ordinary script tag must expose the API before the next inline script.
+    if (current && !current.async && !current.defer && document.readyState === 'loading') {
+        document.write(script.outerHTML);
+    } else {
+        document.head.appendChild(script);
+    }
+})(typeof window === 'undefined' ? globalThis : window);
